@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+        }
+
+        /* Question Section */
+        .question-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .question-section.hidden {
+            display: none;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 8vw, 4rem);
+            color: #c41e3a;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 60px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .yes-button {
+            position: absolute;
+            padding: 20px 60px;
+            font-size: 1.8rem;
+            font-family: inherit;
+            background: linear-gradient(135deg, #e91e63, #c2185b);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.4);
+            transition: transform 0.15s ease-out, box-shadow 0.2s ease;
+            z-index: 10;
+        }
+
+        .yes-button:hover {
+            box-shadow: 0 12px 35px rgba(233, 30, 99, 0.5);
+        }
+
+        .yes-button:active {
+            transform: scale(0.95);
+        }
+
+        /* Decorative hearts in background */
+        .bg-heart {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.15;
+            pointer-events: none;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Success Section */
+        .success-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .success-section.visible {
+            display: flex;
+        }
+
+        .success-message {
+            font-size: clamp(1.8rem, 6vw, 3.5rem);
+            color: #c41e3a;
+            margin: 40px 0;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sub-message {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: #d81b60;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        /* Floating Hearts Animation */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            font-size: 2rem;
+            animation: floatUp 4s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) rotate(720deg) scale(0.5);
+            }
+        }
+
+        /* Photo Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            padding: 20px;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px) rotate(2deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-item:nth-child(even):hover {
+            transform: translateY(-10px) rotate(-2deg);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-item .placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fce4ec, #f8bbd9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px;
+            }
+
+            .yes-button {
+                padding: 18px 50px;
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Instruction text */
+        .instruction {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #c41e3a;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            text-align: center;
+        }
+
+        .instruction.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Hearts -->
+    <div id="bgHearts"></div>
+
+    <!-- Question Section -->
+    <section class="question-section" id="questionSection">
+        <h1>Ami, will you be my Valentine?</h1>
+        <button class="yes-button" id="yesButton">Yes!</button>
+        <p class="instruction" id="instruction">Try to click the button...</p>
+    </section>
+
+    <!-- Success Section -->
+    <section class="success-section" id="successSection">
+        <div class="hearts-container" id="heartsContainer"></div>
+        <h2 class="success-message">I knew you'd say yes, Ami!</h2>
+        <p class="sub-message">You make every day feel like Valentine's Day ❤️</p>
+
+        <div class="gallery" id="gallery">
+            <!-- Photos will be loaded here -->
+        </div>
+    </section>
+
+    <script>
+        // Configuration
+        const EVASION_DISTANCE = 100; // Distance at which button starts evading
+        const CORNER_THRESHOLD = 150; // How close to edge before considered "cornered"
+        const BUTTON_MARGIN = 20; // Minimum distance from viewport edges
+
+        // Elements
+        const questionSection = document.getElementById('questionSection');
+        const successSection = document.getElementById('successSection');
+        const yesButton = document.getElementById('yesButton');
+        const heartsContainer = document.getElementById('heartsContainer');
+        const gallery = document.getElementById('gallery');
+        const instruction = document.getElementById('instruction');
+        const bgHearts = document.getElementById('bgHearts');
+
+        // State
+        let buttonRect = yesButton.getBoundingClientRect();
+        let isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+        // Initialize button position
+        function initButtonPosition() {
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            buttonRect = yesButton.getBoundingClientRect();
+
+            const centerX = (viewportWidth - buttonRect.width) / 2;
+            const centerY = (viewportHeight - buttonRect.height) / 2 + 50;
+
+            yesButton.style.left = centerX + 'px';
+            yesButton.style.top = centerY + 'px';
+        }
+
+        // Create background hearts
+        function createBackgroundHearts() {
+            const hearts = ['❤️', '💕', '💗', '💖', '💘'];
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'bg-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = Math.random() * 100 + 'vh';
+                heart.style.animationDelay = Math.random() * 6 + 's';
+                heart.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+                bgHearts.appendChild(heart);
+            }
+        }
+
+        // Check if button is cornered
+        function isButtonCornered(buttonX, buttonY) {
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            buttonRect = yesButton.getBoundingClientRect();
+
+            const nearLeft = buttonX < CORNER_THRESHOLD;
+            const nearRight = buttonX + buttonRect.width > viewportWidth - CORNER_THRESHOLD;
+            const nearTop = buttonY < CORNER_THRESHOLD;
+            const nearBottom = buttonY + buttonRect.height > viewportHeight - CORNER_THRESHOLD;
+
+            // Cornered means near at least two edges
+            const corneredEdges = [nearLeft, nearRight, nearTop, nearBottom].filter(Boolean).length;
+            return corneredEdges >= 2;
+        }
+
+        // Move button away from cursor
+        function evadeButton(mouseX, mouseY) {
+            if (isMobile) return;
+
+            buttonRect = yesButton.getBoundingClientRect();
+            const buttonCenterX = buttonRect.left + buttonRect.width / 2;
+            const buttonCenterY = buttonRect.top + buttonRect.height / 2;
+
+            // Calculate distance from mouse to button center
+            const dx = buttonCenterX - mouseX;
+            const dy = buttonCenterY - mouseY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            // Only evade if mouse is close enough
+            if (distance > EVASION_DISTANCE + buttonRect.width / 2) return;
+
+            // Check if cornered - if so, don't evade
+            if (isButtonCornered(buttonRect.left, buttonRect.top)) {
+                return;
+            }
+
+            // Calculate evasion direction (away from mouse)
+            const angle = Math.atan2(dy, dx);
+            const evasionDistance = 120;
+
+            let newX = buttonRect.left + Math.cos(angle) * evasionDistance;
+            let newY = buttonRect.top + Math.sin(angle) * evasionDistance;
+
+            // Keep within viewport bounds
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            newX = Math.max(BUTTON_MARGIN, Math.min(newX, viewportWidth - buttonRect.width - BUTTON_MARGIN));
+            newY = Math.max(BUTTON_MARGIN, Math.min(newY, viewportHeight - buttonRect.height - BUTTON_MARGIN));
+
+            yesButton.style.left = newX + 'px';
+            yesButton.style.top = newY + 'px';
+        }
+
+        // Create floating heart
+        function createFloatingHeart() {
+            const hearts = ['❤️', '💕', '💗', '💖', '💘', '💝', '💞'];
+            const heart = document.createElement('span');
+            heart.className = 'floating-heart';
+            heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 2 + 1.5) + 'rem';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            heartsContainer.appendChild(heart);
+
+            // Remove heart after animation
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        // Start hearts animation
+        function startHeartsAnimation() {
+            // Create initial burst of hearts
+            for (let i = 0; i < 20; i++) {
+                setTimeout(createFloatingHeart, i * 100);
+            }
+
+            // Continue creating hearts periodically
+            setInterval(createFloatingHeart, 300);
+        }
+
+        // Load photos into gallery
+        function loadGallery() {
+            const photos = [
+                { src: 'photos/ADCF3CE1-71DD-4360-8F7D-F75A71159E72_1_102_o.jpeg', alt: 'Our memory 1' },
+                { src: 'photos/B6B27943-C46A-4C99-99AA-6F433EC39245_1_102_o.jpeg', alt: 'Our memory 2' },
+                { src: 'photos/DFD79769-6E14-478E-89C0-192C840F6B2B_4_5005_c.jpeg', alt: 'Our memory 3' },
+                { src: 'photos/IMG_3766.JPG', alt: 'Our memory 4' },
+                { src: 'photos/IMG_4932.JPG', alt: 'Our memory 5' },
+                { src: 'photos/IMG_5805.JPG', alt: 'Our memory 6' },
+            ];
+
+            photos.forEach((photo, index) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+
+                const img = document.createElement('img');
+                img.src = photo.src;
+                img.alt = photo.alt;
+                img.loading = 'lazy';
+
+                // Add placeholder if image fails to load
+                img.onerror = function() {
+                    this.style.display = 'none';
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'placeholder';
+                    placeholder.textContent = '💑';
+                    item.appendChild(placeholder);
+                };
+
+                item.appendChild(img);
+                gallery.appendChild(item);
+            });
+        }
+
+        // Handle success (button clicked)
+        function handleSuccess() {
+            questionSection.classList.add('hidden');
+            instruction.classList.add('hidden');
+            successSection.classList.add('visible');
+
+            startHeartsAnimation();
+            loadGallery();
+        }
+
+        // Event Listeners
+        document.addEventListener('mousemove', (e) => {
+            evadeButton(e.clientX, e.clientY);
+        });
+
+        yesButton.addEventListener('click', handleSuccess);
+
+        window.addEventListener('resize', () => {
+            initButtonPosition();
+        });
+
+        // Hide instruction on mobile
+        if (isMobile) {
+            instruction.textContent = 'Tap the button!';
+        }
+
+        // Initialize
+        initButtonPosition();
+        createBackgroundHearts();
+    </script>
+</body>
+</html>
